@@ -1,34 +1,70 @@
-London Urban Heat Island Analysis
-Mapping land surface temperature across London's 33 boroughs using Landsat 9 thermal imagery, and identifying priority zones for green infrastructure investment by combining heat data with green space coverage.
-Overview
-This project uses satellite thermal imagery and open geospatial data to answer two questions:
-Where is London hottest? — Land Surface Temperature (LST) varies significantly across the city, driven by land cover, urban density, and green space.
-Where should intervention be prioritized? — Combining heat data with green space coverage identifies boroughs that are both disproportionately hot and under-greened.
-Key findings
-Mean LST across London boroughs ranged from 31.1°C (Enfield) to 42.3°C (Brent) — an 11°C spread driven by land cover and urban density rather than geography alone.
-8 boroughs were flagged as priority zones (above-average heat + below-average green cover): Brent, Kingston upon Thames, Hammersmith and Fulham, Harrow, Hillingdon, Lewisham, Lambeth, and City of London.
-These priority boroughs form two distinct geographic clusters — northwest London (Hillingdon, Harrow, Brent, Hammersmith and Fulham) and south London (Lambeth, Lewisham, Kingston) — suggesting shared underlying causes within each cluster rather than isolated cases.
-![Priority zones map](outputs/london_priority_zones_map.png)
-Methodology
-Thermal data: Landsat 9 Collection 2 Level-2 imagery (August 2026, <2% cloud cover) provided pre-calibrated surface temperature (ST_B10 band).
-LST conversion: Raw digital numbers converted to Celsius using the standard USGS scale factor (0.00341802) and offset (149.0).
-Zonal statistics: Mean LST computed per borough using `rasterstats`, based on official ONS/GLA borough boundaries.
-Green cover: OS Open Greenspace polygons clipped to each borough to calculate % green space coverage.
-Priority zone classification: A borough is flagged as a priority zone if its mean LST is above the London median and its green cover is below the London median.
-Data sources
-Dataset	Source	Notes
-Landsat 9 thermal imagery	USGS EarthExplorer	Collection 2 Level-2, Path 201 Row 024
-Borough boundaries	London Datastore	Statistical GIS Boundary Files
-Green space	OS Open Greenspace	Ordnance Survey, GB-wide
-Tools
-Python (`rasterio`, `geopandas`, `numpy`, `matplotlib`, `rasterstats`), with ArcGIS Pro used for cartographic refinement.
-Limitations
-Boroughs at the edge of the Landsat scene footprint (e.g. Enfield) may be under-sampled and should be treated with lower confidence.
-Single-date snapshot (August 2026) — does not capture seasonal or diurnal variation in surface temperature.
-Green cover is measured by area, not tree canopy density or quality — a large sports field counts the same as dense woodland.
-Scripts
-`uhi\\\_analysis.py` — LST conversion and borough-level zonal statistics
-`greenspace\\\_overlay.py` — green cover calculation and priority zone flagging
-`priority\\\_zones\\\_map.py` — final visualization
-Author
-Rohan Patel — Geography BSc, Kingston University London
+# 🌡️ London Urban Heat Island Analysis
+
+**Which London boroughs are both hot and short on green space?**
+
+Land surface temperature from Landsat 9, compared with green space cover across all 33 boroughs.
+
+<table>
+  <tr>
+    <td width="50%"><img src="outputs/london_uhi_map.png" alt="Mean land surface temperature by borough"></td>
+    <td width="50%"><img src="outputs/london_priority_zones_map.png" alt="Priority boroughs"></td>
+  </tr>
+  <tr>
+    <td align="center"><em>Mean surface temperature</em></td>
+    <td align="center"><em>Priority boroughs</em></td>
+  </tr>
+</table>
+
+## 📊 Key results
+
+Image date: 14 August 2026
+
+| | Result |
+|---|---|
+| 🔥 Hottest borough | **Brent**, 42.33°C |
+| ❄️ Coolest borough | **Waltham Forest**, 33.23°C |
+| 📍 Priority boroughs | **8** |
+
+**Priority boroughs** (above-median heat, below-median green cover):
+Brent · Kingston upon Thames · Hammersmith and Fulham · Harrow · Hillingdon · Lewisham · Lambeth · City of London
+
+[See the full borough results](outputs/borough_heat_and_green.csv)
+
+## 🛠️ Method
+
+1. Convert the Landsat thermal band to °C
+2. Mask cloud, cirrus and cloud shadow
+3. Calculate mean temperature per borough
+4. Calculate green cover per borough, counting overlaps once
+5. Flag and map priority boroughs
+
+## 🗂️ Data
+
+| Dataset | Source |
+|---|---|
+| Landsat 9 `ST_B10` and `QA_PIXEL` (path 201, row 024) | USGS EarthExplorer |
+| London borough boundaries | London Datastore |
+| OS Open Greenspace | Ordnance Survey |
+
+The data files are not included. Download them into a `data/` folder.
+
+## ▶️ How to run
+
+```bash
+pip install rasterio "geopandas>=1.0" rasterstats numpy pandas matplotlib
+
+python uhi_analysis.py
+python greenspace_overlay.py
+python priority_zones_map.py
+```
+
+## ⚠️ Limitations
+
+- A single image, so it may not represent a typical summer
+- Surface temperature is not air temperature
+- North-east London was affected by cloud, so its values are less certain
+- The green space data misses most private gardens and street trees
+
+---
+
+<sub>Contains OS data © Crown copyright and database right 2026. Landsat data courtesy of the U.S. Geological Survey.</sub>
